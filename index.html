@@ -1193,8 +1193,9 @@ footer { background: #246F66; }
 <div class="toast" id="toast"></div>
 
 <script>
-const bag = [];
+const bag = new Map();
 const cartCount = document.getElementById('cartCount');
+const cartButton = document.getElementById('cartBtn');
 const toast = document.getElementById('toast');
 const searchInput = document.getElementById('productSearch');
 const productCards = Array.from(document.querySelectorAll('.product'));
@@ -1219,17 +1220,23 @@ if (searchInput && noProductsMessage) {
 
 document.querySelectorAll('.btn-add').forEach(btn => {
   btn.addEventListener('click', () => {
-    bag.push(btn.dataset.name);
-    cartCount.textContent = bag.length;
+    const name = btn.dataset.name;
+    bag.set(name, (bag.get(name) || 0) + 1);
+    const totalItems = Array.from(bag.values()).reduce((total, quantity) => total + quantity, 0);
+    cartCount.textContent = totalItems;
+    cartButton.setAttribute('aria-label', `Sacola com ${totalItems} ${totalItems === 1 ? 'item' : 'itens'}`);
     toast.textContent = btn.dataset.name + ' adicionado à sacola!';
     toast.style.display = 'block';
     setTimeout(() => toast.style.display = 'none', 1800);
   });
 });
 
-document.getElementById('cartBtn').addEventListener('click', () => {
-  if (bag.length) {
-    const msg = 'Olá! Gostaria de saber mais sobre estes modelos: ' + bag.join(', ');
+cartButton.addEventListener('click', () => {
+  if (bag.size) {
+    const items = Array.from(bag.entries())
+      .map(([name, quantity]) => `${name} (${quantity}x)`)
+      .join(', ');
+    const msg = 'Olá! Gostaria de consultar estes modelos: ' + items;
     window.open('https://wa.me/5511977088716?text=' + encodeURIComponent(msg), '_blank');
   } else {
     alert('Sua sacola está vazia. Escolha um modelo!');
